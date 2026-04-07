@@ -1826,6 +1826,12 @@ class VariablesChecker(BaseChecker):
             self._type_annotation_names.append(type_annotation.name)
             return
 
+        if isinstance(type_annotation, astroid.Attribute):
+            # e.g. `# type: abc.ABC` — store the base module name
+            if isinstance(type_annotation.expr, astroid.Name):
+                self._type_annotation_names.append(type_annotation.expr.name)
+            return
+
         if not isinstance(type_annotation, astroid.Subscript):
             return
 

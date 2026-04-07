@@ -5,8 +5,10 @@ The problem was that we weren't handling keyword-only arguments annotations,
 which means we were never processing them.
 """
 
+import abc
 import re
 import typing
+from abc import ABC
 from collections import Counter as CollectionCounter
 from collections import defaultdict
 from datetime import datetime
@@ -83,3 +85,9 @@ def unused_reassigned_import(counter):
     # type: (CollectionCounter) -> int
     print(counter)
     return 42
+
+
+# Regression test for https://github.com/PyCQA/pylint/issues/4604
+# Module-qualified names in type comments should not trigger unused-import
+X = ...  # type: abc.ABC
+Y = ...  # type: ABC
