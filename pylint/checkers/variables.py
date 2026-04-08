@@ -1826,6 +1826,14 @@ class VariablesChecker(BaseChecker):
             self._type_annotation_names.append(type_annotation.name)
             return
 
+        if isinstance(type_annotation, astroid.Attribute):
+            expr = type_annotation.expr
+            while isinstance(expr, astroid.Attribute):
+                expr = expr.expr
+            if isinstance(expr, astroid.Name):
+                self._type_annotation_names.append(expr.name)
+            return
+
         if not isinstance(type_annotation, astroid.Subscript):
             return
 
@@ -1847,6 +1855,9 @@ class VariablesChecker(BaseChecker):
         if not type_annotation:
             return
         self._store_type_annotation_node(node.type_annotation)
+        type_comment = getattr(node, "type_comment", None)
+        if type_comment:
+            self._store_type_annotation_node(type_comment)
 
     def _check_self_cls_assign(self, node):
         """Check that self/cls don't get assigned"""
