@@ -83,3 +83,17 @@ def unused_reassigned_import(counter):
     # type: (CollectionCounter) -> int
     print(counter)
     return 42
+
+
+# Test cases for module-qualified names in type comments (issue #4604)
+import abc as _abc_module
+from abc import ABC as _ABC_class
+
+_X = ...  # type: _abc_module.ABC
+_Y = ...  # type: _ABC_class
+
+for _val in []:  # type: _abc_module.ABC
+    pass
+
+with ContextManager() as _ctx:  # type: _abc_module.ABC
+    pass

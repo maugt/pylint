@@ -1826,6 +1826,15 @@ class VariablesChecker(BaseChecker):
             self._type_annotation_names.append(type_annotation.name)
             return
 
+        if isinstance(type_annotation, astroid.Attribute):
+            # For dotted names like abc.ABC, extract the leftmost module name
+            node = type_annotation
+            while isinstance(node, astroid.Attribute):
+                node = node.expr
+            if isinstance(node, astroid.Name):
+                self._type_annotation_names.append(node.name)
+            return
+
         if not isinstance(type_annotation, astroid.Subscript):
             return
 
@@ -1844,9 +1853,11 @@ class VariablesChecker(BaseChecker):
 
     def _store_type_annotation_names(self, node):
         type_annotation = node.type_annotation
-        if not type_annotation:
-            return
-        self._store_type_annotation_node(node.type_annotation)
+        if type_annotation:
+            self._store_type_annotation_node(type_annotation)
+        # Also handle type comments on assignment, for-loop, and with-statement nodes
+        if hasattr(node, "type_comment") and node.type_comment:
+            self._store_type_annotation_node(node.type_comment)
 
     def _check_self_cls_assign(self, node):
         """Check that self/cls don't get assigned"""
