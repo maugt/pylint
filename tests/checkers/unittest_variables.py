@@ -191,6 +191,41 @@ class TestVariablesChecker(CheckerTestCase):
         with self.assertNoMessages():
             self.walk(module)
 
+    def test_type_comment_module_name(self):
+        """Test that module names used in type comments are recognized as used.
+
+        Regression test for: https://github.com/PyCQA/pylint/issues/4604
+        """
+        module = astroid.parse(
+            """
+        import abc
+        from abc import ABC
+
+        X = ...  # type: abc.ABC
+        Y = ...  # type: ABC
+        """
+        )
+        with self.assertNoMessages():
+            self.walk(module)
+
+    def test_type_comment_nested_module_name(self):
+        """Test that nested module names in type comments are recognized.
+
+        Tests handling of deeply nested module attribute access like
+        collections.OrderedDict in type comments.
+        """
+        module = astroid.parse(
+            """
+        import collections
+        from collections import OrderedDict
+
+        X = ...  # type: collections.OrderedDict
+        Y = ...  # type: OrderedDict
+        """
+        )
+        with self.assertNoMessages():
+            self.walk(module)
+
 
 class TestVariablesCheckerWithTearDown(CheckerTestCase):
 
